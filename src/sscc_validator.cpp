@@ -39,30 +39,29 @@ ValidationResult SsccValidator::validate(std::string_view token) const {
     add_error(r, "length", "Barcode must be exactly 20 digits (AI + SSCC-18)");
   }
 
-  if (token.size() >= 2) {
-    r.ai = std::string(token.substr(0, 2));
-    if (token.substr(0, 2) != kExpectedAI) {
+  if (const auto ai_view = token.substr(0, 2); ai_view.size() == 2) {
+    r.ai = std::string(ai_view);
+    if (ai_view != kExpectedAI) {
       add_error(r, "ai", "Application Identifier must be \"00\" for SSCC");
     }
   } else {
     add_error(r, "ai", "Missing Application Identifier (expected 2 leading digits)");
   }
 
-  if (token.size() >= 20) {
-    r.sscc18 = std::string(token.substr(2, 18));
+  if (const auto n = token.size(); n >= 20) {
+    const auto sscc18_view = token.substr(2, 18);
+    r.sscc18 = std::string(sscc18_view);
     // Company prefix is digits 4-11 overall -> positions 1-8 within sscc18 after extension digit.
-    if (r.sscc18.size() == 18) {
-      const auto extension = std::string_view(r.sscc18).substr(0, 1);
-      (void)extension; // currently not validated beyond digits-only (already covered)
+    const auto extension = sscc18_view.substr(0, 1);
+    (void)extension; // currently not validated beyond digits-only (already covered)
 
-      const auto prefix = std::string_view(r.sscc18).substr(1, kCompanyPrefix.size());
-      if (prefix != kCompanyPrefix) {
-        add_error(r, "company_prefix", "Company prefix must be \"34260311\"");
-      }
+    const auto prefix = sscc18_view.substr(1, kCompanyPrefix.size());
+    if (prefix != kCompanyPrefix) {
+      add_error(r, "company_prefix", "Company prefix must be \"34260311\"");
+    }
 
-      if (!gs1_mod10_is_valid(r.sscc18)) {
-        add_error(r, "check_digit", "Invalid GS1 Mod-10 check digit in SSCC-18 payload");
-      }
+    if (!gs1_mod10_is_valid(r.sscc18)) {
+      add_error(r, "check_digit", "Invalid GS1 Mod-10 check digit in SSCC-18 payload");
     }
   } else {
     add_error(r, "payload", "Missing SSCC-18 payload (requires 18 digits after the AI)");
