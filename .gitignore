@@ -1,0 +1,46 @@
+build/
+out/
+.vs/
+.idea/
+*.user
+*.suo
+instructions.md
+
+# CMake generated files at repo root (if any)
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+DartConfiguration.tcl
+install_manifest.txt
+Makefile
+compile_commands.json
+Testing/
+
+# Visual Studio artifacts
+*.VC.db
+*.VC.opendb
+*.VC.db-shm
+*.VC.db-wal
+
+# Compiled objects and binaries
+*.obj
+*.o
+*.lo
+*.la
+*.a
+*.lib
+*.dll
+*.so
+*.dylib
+*.exe
+*.out
+*.app
+*.pdb
+*.ilk
+*.exp
+*.idb
+*.tlog
+
+# Logs and misc
+*.log
